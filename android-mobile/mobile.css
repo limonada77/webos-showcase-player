@@ -2583,7 +2583,7 @@ html.android-mobile #screen-menu.active {
 /* Evita layout de TV quando a tela é estreita, mesmo em landscape. */
 @media (orientation: landscape) and (max-height: 430px) {
   html.android-mobile #screen-grid .grid-wrap {
-    inset-top: 48px !important;
+    inset: 48px 0 0 !important;
   }
   html.android-mobile #screen-grid .cats {
     flex-basis: 124px !important;
