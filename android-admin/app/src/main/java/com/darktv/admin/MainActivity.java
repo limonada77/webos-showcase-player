@@ -225,7 +225,7 @@ public class MainActivity extends Activity {
         root.addView(playerTitle);
 
         TextView playerHelp = text(
-            "Para TV Box que trava durante filmes: o perfil otimizado reduz gravações frequentes no armazenamento e limita o buffer HLS. Selecione o MAC acima e aplique. O aparelho precisa ser reaberto.",
+            "Para TV Box que trava durante filmes: o perfil otimizado reduz gravações frequentes do progresso e ajusta o buffer do player nativo (Android TV) e HLS (webOS/celular). Selecione o MAC acima e aplique. Reabra o DarkTV para carregar o ajuste.",
             13,
             false
         );
