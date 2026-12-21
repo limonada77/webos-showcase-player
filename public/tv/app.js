@@ -752,6 +752,21 @@
   }
 
   function lockAccess(message) {
+    /*
+     * Ao vencer ou ser bloqueado, encerra também a reprodução atual.
+     * Apenas cobrir a tela com o modal deixava o vídeo/áudio continuar
+     * tocando por trás da cobrança de renovação.
+     */
+    try {
+      if (state.playing) persistPosition();
+    } catch (e) {}
+
+    try {
+      destroyPlayer();
+    } catch (e) {}
+
+    state.playing = null;
+    state.playerOrigin = null;
     state.accessLocked = true;
     state.accessResolving = false;
 
