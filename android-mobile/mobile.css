@@ -2005,3 +2005,179 @@ html.android-mobile .btn.play {
     grid-template-columns: repeat(3, minmax(0,1fr)) !important;
   }
 }
+
+/* =========================================================
+   DARKTV MOBILE CATALOG V4
+   Grade real de posters: cada filme ocupa UMA célula 2:3.
+   Regras finais para prevalecer sobre os estilos legados acima.
+   ========================================================= */
+
+html.android-mobile #screen-grid .grid-wrap {
+  position: absolute !important;
+  inset: 54px 0 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+}
+
+html.android-mobile #screen-grid .grid-main {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  flex-direction: column !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 8px 14px 0 !important;
+}
+
+html.android-mobile #screen-grid .grid,
+html.android-mobile #screen-search .grid {
+  position: relative !important;
+  inset: auto !important;
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 145px)) !important;
+  justify-content: start !important;
+  align-content: start !important;
+  align-items: start !important;
+  gap: 18px 12px !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  width: 100% !important;
+  padding: 8px 2px max(30px, env(safe-area-inset-bottom)) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+html.android-mobile #screen-grid .grid .card.poster,
+html.android-mobile #screen-search .grid .card.poster {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 145px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  aspect-ratio: 2 / 3 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(255,255,255,.10) !important;
+  border-radius: 9px !important;
+  background: #211a20 !important;
+  box-shadow: 0 5px 16px rgba(0,0,0,.30) !important;
+}
+
+html.android-mobile #screen-grid .grid .card.poster > img,
+html.android-mobile #screen-grid .grid .card.poster > .ph,
+html.android-mobile #screen-search .grid .card.poster > img,
+html.android-mobile #screen-search .grid .card.poster > .ph {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  object-fit: cover !important;
+  aspect-ratio: auto !important;
+  border-radius: inherit !important;
+}
+
+html.android-mobile #screen-grid .grid .card.poster > .cap,
+html.android-mobile #screen-search .grid .card.poster > .cap {
+  position: absolute !important;
+  inset: auto 0 0 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: 42px !important;
+  margin: 0 !important;
+  padding: 19px 6px 6px !important;
+  overflow: hidden !important;
+  color: #fff !important;
+  background: linear-gradient(0deg, rgba(0,0,0,.96), rgba(0,0,0,0)) !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  text-align: left !important;
+  white-space: nowrap !important;
+  text-overflow: ellipsis !important;
+  box-sizing: border-box !important;
+}
+
+html.android-mobile #screen-grid .grid .card:not(.poster),
+html.android-mobile #screen-search .grid .card:not(.poster) {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+  max-width: 190px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  aspect-ratio: 16 / 9 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border-radius: 9px !important;
+  background: #211a20 !important;
+}
+
+html.android-mobile #screen-grid .grid .card:not(.poster) > img,
+html.android-mobile #screen-grid .grid .card:not(.poster) > .ph,
+html.android-mobile #screen-search .grid .card:not(.poster) > img,
+html.android-mobile #screen-search .grid .card:not(.poster) > .ph {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  object-fit: cover !important;
+}
+
+html.android-mobile #screen-grid .grid .card:not(.poster) > .cap,
+html.android-mobile #screen-search .grid .card:not(.poster) > .cap {
+  position: absolute !important;
+  inset: auto 0 0 !important;
+  height: auto !important;
+  padding: 18px 6px 5px !important;
+  color: #fff !important;
+  background: linear-gradient(0deg, rgba(0,0,0,.95), transparent) !important;
+  font-size: 10px !important;
+  line-height: 1.2 !important;
+}
+
+html.android-mobile #screen-grid .grid .card:active,
+html.android-mobile #screen-search .grid .card:active {
+  transform: scale(.97) !important;
+}
+
+@media (orientation: portrait) {
+  html.android-mobile #screen-grid .grid,
+  html.android-mobile #screen-search .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    justify-content: stretch !important;
+    gap: 14px 9px !important;
+  }
+
+  html.android-mobile #screen-grid .grid .card.poster,
+  html.android-mobile #screen-search .grid .card.poster {
+    max-width: none !important;
+  }
+}
+
+@media (orientation: landscape) {
+  html.android-mobile #screen-grid .grid,
+  html.android-mobile #screen-search .grid {
+    grid-template-columns: repeat(auto-fill, minmax(112px, 145px)) !important;
+    gap: 16px 12px !important;
+  }
+}
