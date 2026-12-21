@@ -36,7 +36,8 @@ once(
           url,
           String(item.name || item.title || "Reproduzindo"),
           Number(state.resumeAt || 0),
-          String(kind || "")
+          String(kind || ""),
+          String(state.playerProfile || "default")
         );
 
         return;

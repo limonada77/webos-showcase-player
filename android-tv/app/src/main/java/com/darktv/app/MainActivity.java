@@ -132,7 +132,8 @@ public class MainActivity extends Activity {
             String url,
             String title,
             double resumeSeconds,
-            String kind
+            String kind,
+            String profile
         ) {
             if (nativePlayer == null) return;
 
@@ -141,7 +142,8 @@ public class MainActivity extends Activity {
                     url,
                     title,
                     resumeSeconds,
-                    kind
+                    kind,
+                    profile
                 )
             );
         }

@@ -33,11 +33,7 @@ import androidx.media3.ui.PlayerView;
 @UnstableApi
 public final class NativePlayerController {
 
-    private static final int MIN_BUFFER_MS = 30_000;
-    private static final int MAX_BUFFER_MS = 120_000;
-    private static final int PLAYBACK_BUFFER_MS = 8_000;
-    private static final int REBUFFER_MS = 15_000;
-    private static final int BACK_BUFFER_MS = 30_000;
+    private String playerProfile = "default";
 
     private final Activity activity;
     private final PlayerView playerView;
@@ -79,16 +75,30 @@ public final class NativePlayerController {
     }
 
     private void createPlayer() {
+        boolean optimized =
+            "optimized".equals(playerProfile);
+
+        /*
+         * Padrão: reserva 30–120s.
+         * Otimizado: reserva 20–60s e reduz memória/back buffer,
+         * mantendo margem para oscilações curtas do servidor.
+         */
+        int minBufferMs = optimized ? 20_000 : 30_000;
+        int maxBufferMs = optimized ? 60_000 : 120_000;
+        int playbackBufferMs = optimized ? 6_000 : 8_000;
+        int rebufferMs = optimized ? 10_000 : 15_000;
+        int backBufferMs = optimized ? 10_000 : 30_000;
+
         DefaultLoadControl loadControl =
             new DefaultLoadControl.Builder()
                 .setBufferDurationsMs(
-                    MIN_BUFFER_MS,
-                    MAX_BUFFER_MS,
-                    PLAYBACK_BUFFER_MS,
-                    REBUFFER_MS
+                    minBufferMs,
+                    maxBufferMs,
+                    playbackBufferMs,
+                    rebufferMs
                 )
                 .setBackBuffer(
-                    BACK_BUFFER_MS,
+                    backBufferMs,
                     true
                 )
                 .build();
@@ -180,13 +190,33 @@ public final class NativePlayerController {
         String url,
         String title,
         double resumeSeconds,
-        String kind
+        String kind,
+        String profile
     ) {
         if (
             url == null ||
             url.trim().isEmpty()
         ) {
             return;
+        }
+
+        String requestedProfile =
+            "optimized".equalsIgnoreCase(profile)
+                ? "optimized"
+                : "default";
+
+        if (!requestedProfile.equals(playerProfile)) {
+            playerProfile = requestedProfile;
+
+            handler.removeCallbacks(progressUpdater);
+
+            if (player != null) {
+                playerView.setPlayer(null);
+                player.release();
+                player = null;
+            }
+
+            createPlayer();
         }
 
         this.kind =
