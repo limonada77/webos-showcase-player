@@ -46,6 +46,9 @@ public class MainActivity extends Activity {
     private static final String ACCESS_URL =
         "https://mabdjbzjgsjxbdhrkvmb.supabase.co/functions/v1/grant-access";
 
+    private static final String PLAYER_SETTINGS_URL =
+        "https://mabdjbzjgsjxbdhrkvmb.supabase.co/functions/v1/player-settings";
+
     private static final String CONFIG_KEY_B64 =
         "orcOggT4W+iiKh5m3/MWqYipHn29xcnjgXV7iAdETjY=";
 
@@ -55,6 +58,7 @@ public class MainActivity extends Activity {
     private EditText passInput;
     private EditText adminKeyInput;
     private Spinner durationSpinner;
+    private Spinner playerProfileSpinner;
     private TextView status;
 
     @Override
@@ -214,6 +218,76 @@ public class MainActivity extends Activity {
         Button grant = button("APLICAR NO APARELHO");
         grant.setOnClickListener(v -> grantAccess());
         root.addView(grant);
+
+        TextView playerTitle =
+            text("Melhorar player por MAC", 18, true);
+        playerTitle.setPadding(0, dp(18), 0, dp(4));
+        root.addView(playerTitle);
+
+        TextView playerHelp = text(
+            "Para TV Box que trava durante filmes: o perfil otimizado reduz gravações frequentes no armazenamento e limita o buffer HLS. Selecione o MAC acima e aplique. O aparelho precisa ser reaberto.",
+            13,
+            false
+        );
+        playerHelp.setTextColor(Color.GRAY);
+        playerHelp.setPadding(0, dp(4), 0, dp(10));
+        root.addView(playerHelp);
+
+        playerProfileSpinner = new Spinner(this);
+        playerProfileSpinner.setBackgroundColor(Color.rgb(32, 32, 36));
+
+        String[] playerProfiles = new String[] {
+            "Padrão",
+            "Otimizado — menos carga"
+        };
+
+        ArrayAdapter<String> playerAdapter =
+            new ArrayAdapter<String>(
+                this,
+                android.R.layout.simple_spinner_item,
+                playerProfiles
+            ) {
+                @Override
+                public View getView(
+                    int position,
+                    View convertView,
+                    ViewGroup parent
+                ) {
+                    return styleDurationView(
+                        super.getView(position, convertView, parent)
+                    );
+                }
+
+                @Override
+                public View getDropDownView(
+                    int position,
+                    View convertView,
+                    ViewGroup parent
+                ) {
+                    return styleDurationView(
+                        super.getDropDownView(position, convertView, parent)
+                    );
+                }
+            };
+
+        playerAdapter.setDropDownViewResource(
+            android.R.layout.simple_spinner_dropdown_item
+        );
+        playerProfileSpinner.setAdapter(playerAdapter);
+        playerProfileSpinner.setSelection(1);
+
+        LinearLayout.LayoutParams playerSpinnerParams =
+            new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                dp(54)
+            );
+        playerSpinnerParams.bottomMargin = dp(12);
+        playerProfileSpinner.setLayoutParams(playerSpinnerParams);
+        root.addView(playerProfileSpinner);
+
+        Button applyPlayer = button("APLICAR AJUSTE DO PLAYER");
+        applyPlayer.setOnClickListener(v -> setPlayerProfile());
+        root.addView(applyPlayer);
 
         status = text("", 14, true);
         status.setPadding(0, dp(14), 0, dp(28));
@@ -445,6 +519,118 @@ public class MainActivity extends Activity {
                 );
             }
         }).start();
+    }
+
+    private void setPlayerProfile() {
+        final String device =
+            normalizeDeviceId(deviceInput.getText().toString());
+
+        final String adminKey =
+            adminKeyInput.getText().toString().trim();
+
+        final String profile =
+            playerProfileSpinner.getSelectedItemPosition() == 1
+                ? "optimized"
+                : "default";
+
+        if (device.isEmpty() ||
+            device.replace(":", "").length() != 12) {
+            fail("Digite ou selecione um MAC / ID válido.");
+            return;
+        }
+
+        if (adminKey.isEmpty()) {
+            fail("Salve primeiro a Chave Admin.");
+            return;
+        }
+
+        status.setText("Aplicando ajuste do player...");
+        status.setTextColor(Color.rgb(250, 204, 21));
+
+        new Thread(() -> {
+            try {
+                updatePlayerProfileBackend(
+                    adminKey,
+                    sha256(device),
+                    profile
+                );
+
+                runOnUiThread(() -> {
+                    String label =
+                        "optimized".equals(profile)
+                            ? "Otimizado — menos carga"
+                            : "Padrão";
+
+                    status.setText(
+                        label + " aplicado ao MAC " + device +
+                        ". Feche e abra o DarkTV na TV para carregar o ajuste."
+                    );
+                    status.setTextColor(
+                        Color.rgb(134, 239, 172)
+                    );
+                });
+            } catch (Exception e) {
+                runOnUiThread(() ->
+                    fail("Erro ao ajustar player: " + e.getMessage())
+                );
+            }
+        }).start();
+    }
+
+    private void updatePlayerProfileBackend(
+        String adminKey,
+        String deviceHash,
+        String profile
+    ) throws Exception {
+        HttpURLConnection c =
+            (HttpURLConnection)
+                new URL(PLAYER_SETTINGS_URL)
+                    .openConnection();
+
+        try {
+            c.setRequestMethod("POST");
+            c.setConnectTimeout(15000);
+            c.setReadTimeout(20000);
+            c.setDoOutput(true);
+
+            c.setRequestProperty(
+                "Content-Type",
+                "application/json; charset=utf-8"
+            );
+
+            c.setRequestProperty(
+                "x-admin-key",
+                adminKey
+            );
+
+            JSONObject payload = new JSONObject();
+            payload.put("action", "set");
+            payload.put("device_hash", deviceHash);
+            payload.put("profile", profile);
+
+            try (OutputStream out = c.getOutputStream()) {
+                out.write(
+                    payload.toString()
+                        .getBytes(StandardCharsets.UTF_8)
+                );
+            }
+
+            int code = c.getResponseCode();
+
+            if (code != 200) {
+                String body = readBody(c);
+
+                if (code == 401) {
+                    throw new Exception("Chave Admin inválida.");
+                }
+
+                throw new Exception(
+                    "Backend HTTP " + code + ": " + body
+                );
+            }
+        } finally {
+            c.disconnect();
+        }
     }
 
     private String selectedDuration() {
