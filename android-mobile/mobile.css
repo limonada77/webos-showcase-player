@@ -2181,3 +2181,121 @@ html.android-mobile #screen-search .grid .card:active {
     gap: 16px 12px !important;
   }
 }
+
+/* DARKTV MOBILE HOME V6 — layout dedicado para abrir em paisagem */
+@media (orientation: landscape) {
+  html.android-mobile #screen-menu {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    padding-bottom: max(14px, env(safe-area-inset-bottom)) !important;
+    box-sizing: border-box !important;
+  }
+
+  html.android-mobile #screen-menu .menu-top {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: 52px !important;
+    min-height: 52px !important;
+    padding: 0 16px !important;
+    box-sizing: border-box !important;
+  }
+
+  html.android-mobile #screen-menu .menu-tiles {
+    position: relative !important;
+    inset: auto !important;
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    width: auto !important;
+    margin: 12px 16px 0 !important;
+    padding: 0 !important;
+    gap: 12px !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+  }
+
+  html.android-mobile #screen-menu .menu-tiles > .tile,
+  html.android-mobile #screen-menu .menu-tiles > .tile + .tile {
+    display: flex !important;
+    position: relative !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: clamp(68px, 11vh, 88px) !important;
+    min-height: 68px !important;
+    max-height: 88px !important;
+    margin: 0 !important;
+    padding: 8px 6px !important;
+    box-sizing: border-box !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    overflow: visible !important;
+  }
+
+  html.android-mobile #screen-menu .tile-ico,
+  html.android-mobile #screen-menu .tile-ico .ico {
+    display: flex !important;
+    width: 25px !important;
+    height: 25px !important;
+    min-width: 25px !important;
+    min-height: 25px !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  html.android-mobile #screen-menu .tile-name {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    overflow: visible !important;
+    font-size: clamp(10px, 1.35vw, 13px) !important;
+    line-height: 1.15 !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+    text-overflow: clip !important;
+  }
+
+  html.android-mobile #screen-menu .menu-strip {
+    position: relative !important;
+    inset: auto !important;
+    margin-top: 16px !important;
+    padding-bottom: 12px !important;
+    overflow: visible !important;
+  }
+
+  html.android-mobile #screen-menu .menu-strip h2 {
+    margin: 0 16px 8px !important;
+  }
+
+  html.android-mobile #screen-menu .menu-strip .row-track {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+}
+
+/* Em aparelhos muito estreitos mesmo deitados, usa 2x2 para não cortar texto. */
+@media (orientation: landscape) and (max-width: 560px) {
+  html.android-mobile #screen-menu .menu-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    margin-left: 12px !important;
+    margin-right: 12px !important;
+  }
+
+  html.android-mobile #screen-menu .menu-tiles > .tile,
+  html.android-mobile #screen-menu .menu-tiles > .tile + .tile {
+    height: 66px !important;
+    min-height: 66px !important;
+  }
+
+  html.android-mobile #screen-menu .tile-name {
+    font-size: 12px !important;
+  }
+}
