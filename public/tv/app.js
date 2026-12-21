@@ -54,6 +54,9 @@
   var DEVICE_BOOTSTRAP_URL =
     "https://mabdjbzjgsjxbdhrkvmb.supabase.co/functions/v1/device-bootstrap";
 
+  var PLAYER_SETTINGS_URL =
+    "https://mabdjbzjgsjxbdhrkvmb.supabase.co/functions/v1/player-settings";
+
   var CONFIG_KEY_B64 =
     "orcOggT4W+iiKh5m3/MWqYipHn29xcnjgXV7iAdETjY=";
 
@@ -1228,6 +1231,82 @@
     }
   }
 
+  function playerProfileStorageKey() {
+    return "stv_player_profile_v1:" +
+      String(state.accessHash || "");
+  }
+
+  function normalizePlayerProfile(value) {
+    return String(value || "").toLowerCase() === "optimized"
+      ? "optimized"
+      : "default";
+  }
+
+  function loadPlayerProfile() {
+    if (!state.accessHash) {
+      return Promise.resolve("default");
+    }
+
+    var storageKey =
+      playerProfileStorageKey();
+
+    try {
+      var cached =
+        LS.getItem(storageKey);
+
+      if (cached) {
+        state.playerProfile =
+          normalizePlayerProfile(cached);
+      }
+    } catch (e) {}
+
+    return fetch(
+      PLAYER_SETTINGS_URL,
+      {
+        method: "POST",
+        cache: "no-store",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          action: "get",
+          device_hash: state.accessHash
+        })
+      }
+    )
+      .then(function (r) {
+        if (!r.ok) {
+          throw new Error("HTTP " + r.status);
+        }
+
+        return r.json();
+      })
+      .then(function (data) {
+        state.playerProfile =
+          normalizePlayerProfile(
+            data && data.profile
+          );
+
+        state.playerProfileLoaded =
+          true;
+
+        try {
+          LS.setItem(
+            storageKey,
+            state.playerProfile
+          );
+        } catch (e) {}
+
+        return state.playerProfile;
+      })
+      .catch(function () {
+        state.playerProfileLoaded =
+          true;
+
+        return state.playerProfile;
+      });
+  }
+
   function initAccessGate() {
     var id =
       getDeviceId();
@@ -1240,6 +1319,9 @@
 
     state.accessHash =
       sha256hex(normalized);
+
+    /* Carrega o ajuste de reprodução salvo para este MAC. */
+    loadPlayerProfile();
 
     var el =
       $("#access-device-id");
@@ -1317,7 +1399,9 @@
     pixStatusFetchedAt: 0,
     pixStatusPromise: null,
     pixQueueSent: false,
-    pixCheckoutLoading: false
+    pixCheckoutLoading: false,
+    playerProfile: "default",
+    playerProfileLoaded: false
   };
 
   /* ---------------- Cache rápido ---------------- */
@@ -3572,13 +3656,32 @@
       video.canPlayType("application/x-mpegURL") !== "";
 
     if (isHls && !canNative && window.Hls && window.Hls.isSupported()) {
-      var hls = new window.Hls({
+      var optimizedPlayer =
+        state.playerProfile === "optimized";
+
+      var hlsOptions = {
         enableWorker: true,
         lowLatencyMode: false,
-        maxBufferLength: 30,
+        maxBufferLength:
+          optimizedPlayer ? 12 : 30,
         manifestLoadingTimeOut: 20000,
         fragLoadingMaxRetry: 6
-      });
+      };
+
+      if (optimizedPlayer) {
+        /*
+         * Perfil leve para TV Boxes com pouca memória:
+         * mantém menos segundos/bytes no buffer e evita prefetch.
+         */
+        hlsOptions.maxMaxBufferLength = 24;
+        hlsOptions.maxBufferSize =
+          20 * 1024 * 1024;
+        hlsOptions.backBufferLength = 6;
+        hlsOptions.startFragPrefetch = false;
+      }
+
+      var hls =
+        new window.Hls(hlsOptions);
       state.hls = hls;
       hls.on(window.Hls.Events.ERROR, function (evt, data) {
         if (!data.fatal) return;
@@ -4076,8 +4179,19 @@
       $("#osd-dur").textContent = isFinite(video.duration) ? fmtTime(video.duration) : "AO VIVO";
       var pct = isFinite(video.duration) && video.duration > 0 ? (video.currentTime / video.duration) * 100 : 100;
       $("#osd-progress").style.width = pct + "%";
-      /* Salva a posição a cada 5s, para retomar depois. */
-      if (Math.abs(video.currentTime - lastSaved) > 5) {
+      /*
+       * Perfil otimizado: grava progresso a cada 30s em vez de 5s.
+       * Pause/ended continuam salvando imediatamente.
+       */
+      var saveInterval =
+        state.playerProfile === "optimized"
+          ? 30
+          : 5;
+
+      if (
+        Math.abs(video.currentTime - lastSaved) >=
+        saveInterval
+      ) {
         lastSaved = video.currentTime;
         persistPosition();
       }
