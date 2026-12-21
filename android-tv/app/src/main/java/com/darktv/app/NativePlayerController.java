@@ -7,7 +7,6 @@ import android.os.Looper;
 import android.view.View;
 import android.webkit.WebView;
 
-import androidx.annotation.NonNull;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
@@ -155,7 +154,7 @@ public final class NativePlayerController {
 
                 @Override
                 public void onPlayerError(
-                    @NonNull PlaybackException error
+                    PlaybackException error
                 ) {
                     setSpinner(false);
 
