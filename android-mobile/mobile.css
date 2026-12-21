@@ -2602,3 +2602,107 @@ html.android-mobile #screen-menu.active {
     width: clamp(76px, 11vh, 98px) !important;
   }
 }
+
+
+/* =========================================================
+   DARKTV MOBILE CATALOG GRID V9
+   Catálogo em grade vertical: 3 colunas e rolagem para baixo.
+   Escopo exclusivo do app mobile.
+   ========================================================= */
+@media (orientation: landscape) {
+  html.android-mobile #screen-grid #grid-items {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-auto-flow: row !important;
+    grid-auto-rows: max-content !important;
+    align-content: start !important;
+    align-items: start !important;
+    justify-content: stretch !important;
+    gap: 12px !important;
+    flex: 1 1 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    padding: 4px 4px 24px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior-y: contain;
+    overscroll-behavior-x: none;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: none !important;
+  }
+
+  html.android-mobile #screen-grid #grid-items .card.poster {
+    display: block !important;
+    position: relative !important;
+    flex: none !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    aspect-ratio: 2 / 3 !important;
+    margin: 0 !important;
+    scroll-snap-align: none !important;
+    border-radius: 8px !important;
+    overflow: hidden !important;
+  }
+
+  html.android-mobile #screen-grid #grid-items .card.poster > img,
+  html.android-mobile #screen-grid #grid-items .card.poster > .ph {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+  }
+
+  html.android-mobile #screen-grid #grid-items .card.poster > .cap {
+    position: absolute !important;
+    inset: auto 0 0 !important;
+    height: auto !important;
+    max-height: 42px !important;
+    padding: 16px 5px 5px !important;
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+    white-space: normal !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    background: linear-gradient(0deg, rgba(0,0,0,.96), transparent) !important;
+  }
+
+  /* Canais também ficam em grade e rolam na vertical. */
+  html.android-mobile #screen-grid #grid-items .card:not(.poster) {
+    position: relative !important;
+    flex: none !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    aspect-ratio: 16 / 9 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+  }
+
+  html.android-mobile #screen-grid #grid-items .card:not(.poster) > img,
+  html.android-mobile #screen-grid #grid-items .card:not(.poster) > .ph {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 430px) {
+  html.android-mobile #screen-grid #grid-items {
+    gap: 9px !important;
+    padding: 3px 2px 20px !important;
+  }
+  html.android-mobile #screen-grid #grid-items .card.poster > .cap {
+    font-size: 9px !important;
+  }
+}
