@@ -11,6 +11,8 @@ on:
 
 jobs:
   apk:
+    # Somente o dono do repositório pode executar o build administrativo.
+    if: github.actor == 'limonada77'
     runs-on: ubuntu-latest
 
     steps:
