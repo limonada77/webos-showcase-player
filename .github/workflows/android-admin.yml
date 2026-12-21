@@ -1,5 +1,8 @@
 name: DarkTV Admin Android
 
+permissions:
+  contents: read
+
 on:
   workflow_dispatch:
   push:
@@ -12,7 +15,7 @@ on:
 jobs:
   apk:
     # Somente o dono do repositório pode executar o build administrativo.
-    if: github.actor == 'limonada77'
+    if: github.actor == 'limonada77' && github.repository == 'limonada77/webos-showcase-player'
     runs-on: ubuntu-latest
 
     steps:
