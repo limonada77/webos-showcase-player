@@ -2706,3 +2706,95 @@ html.android-mobile #screen-menu.active {
     font-size: 9px !important;
   }
 }
+
+
+/* =========================================================
+   DARKTV MOBILE CATALOG COMPACT V10
+   Gêneros sempre à esquerda; pôsteres e cards compactos.
+   ========================================================= */
+@media (orientation: landscape) {
+  html.android-mobile #screen-grid .grid-wrap {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+  }
+
+  html.android-mobile #screen-grid .cats {
+    display: block !important;
+    flex: 0 0 138px !important;
+    width: 138px !important;
+    min-width: 138px !important;
+    max-width: 138px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    padding: 8px 7px 16px !important;
+  }
+
+  html.android-mobile #screen-grid .cats .cat {
+    min-height: 31px !important;
+    margin: 0 0 4px !important;
+    padding: 6px 7px !important;
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+    border-radius: 6px !important;
+  }
+
+  html.android-mobile #screen-grid .grid-main {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    padding: 8px 10px 6px !important;
+  }
+
+  html.android-mobile #screen-grid .grid-title {
+    margin: 0 0 6px !important;
+    font-size: 14px !important;
+    line-height: 1.1 !important;
+  }
+
+  html.android-mobile #screen-grid #grid-items {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    padding: 2px 2px 18px !important;
+  }
+
+  html.android-mobile #screen-grid #grid-items .card.poster {
+    aspect-ratio: 2 / 3 !important;
+    border-radius: 5px !important;
+  }
+
+  html.android-mobile #screen-grid #grid-items .card.poster > .cap {
+    max-height: 30px !important;
+    padding: 11px 3px 3px !important;
+    font-size: 8px !important;
+    line-height: 1.05 !important;
+  }
+
+  html.android-mobile #screen-grid #grid-items .card:not(.poster) {
+    border-radius: 5px !important;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 430px) {
+  html.android-mobile #screen-grid .cats {
+    flex-basis: 124px !important;
+    width: 124px !important;
+    min-width: 124px !important;
+    max-width: 124px !important;
+    padding: 6px !important;
+  }
+
+  html.android-mobile #screen-grid .cats .cat {
+    min-height: 28px !important;
+    padding: 5px 6px !important;
+    font-size: 9px !important;
+  }
+
+  html.android-mobile #screen-grid .grid-main {
+    padding: 6px 8px 4px !important;
+  }
+
+  html.android-mobile #screen-grid #grid-items {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+  }
+}
