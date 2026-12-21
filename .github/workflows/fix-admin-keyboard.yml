@@ -13,6 +13,7 @@ permissions:
 
 jobs:
   patch:
+    if: github.actor == 'limonada77' && github.repository == 'limonada77/webos-showcase-player'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
