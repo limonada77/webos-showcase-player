@@ -2943,3 +2943,86 @@ html.android-mobile #screen-menu.active {
     max-width: 52px !important;
   }
 }
+
+
+/* =========================================================
+   DARKTV MOBILE HOME CENTER FIX V12
+   Posicionamento absoluto para centralizar os quatro atalhos.
+   Recentes fica logo abaixo, sem empurrar os atalhos.
+   ========================================================= */
+@media (orientation: landscape) {
+  html.android-mobile #screen-menu {
+    position: relative !important;
+    display: block !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  html.android-mobile #screen-menu .menu-top {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 5 !important;
+    height: 52px !important;
+  }
+
+  html.android-mobile #screen-menu .menu-tiles {
+    position: absolute !important;
+    top: 43% !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    transform: translate(-50%, -50%) !important;
+    display: grid !important;
+    width: min(82%, 760px) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    z-index: 2 !important;
+  }
+
+  html.android-mobile #screen-menu .menu-strip {
+    position: absolute !important;
+    top: calc(43% + 48px) !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: auto !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 0 8px !important;
+    z-index: 1 !important;
+  }
+
+  html.android-mobile #screen-menu .menu-strip h2 {
+    margin: 0 0 6px !important;
+    text-align: center !important;
+  }
+
+  html.android-mobile #screen-menu .menu-strip .row-track {
+    justify-content: center !important;
+    padding: 2px 12px 8px !important;
+  }
+
+  html.android-mobile #screen-menu .menu-foot {
+    position: absolute !important;
+    left: 12px !important;
+    right: 12px !important;
+    bottom: 4px !important;
+    z-index: 6 !important;
+  }
+}
+
+@media (orientation: landscape) and (max-width: 560px) {
+  html.android-mobile #screen-menu .menu-tiles {
+    width: min(88%, 460px) !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  html.android-mobile #screen-menu .menu-strip {
+    top: calc(43% + 78px) !important;
+  }
+}
