@@ -2358,3 +2358,247 @@ html.android-mobile #app > #screen-menu {
 html.android-mobile #screen-menu.active {
   z-index: 20 !important;
 }
+
+/* =========================================================
+   DARKTV MOBILE EXPERIENCE V8
+   Layout touch-first inspirado na organização do XCIPTV:
+   categorias persistentes à esquerda, catálogo à direita,
+   posters em trilhos horizontais (sem mural de milhares).
+   ========================================================= */
+
+@media (orientation: landscape) {
+  html.android-mobile #screen-grid .grid-wrap {
+    position: absolute !important;
+    inset: 56px 0 0 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    gap: 0 !important;
+    overflow: hidden !important;
+    background: #0b0b10 !important;
+  }
+
+  html.android-mobile #screen-grid .cats {
+    position: relative !important;
+    inset: auto !important;
+    flex: 0 0 clamp(132px, 19vw, 190px) !important;
+    width: clamp(132px, 19vw, 190px) !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    max-height: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    padding: 12px 8px max(18px, env(safe-area-inset-bottom)) !important;
+    border-right: 1px solid rgba(255,255,255,.08) !important;
+    background: rgba(17,17,23,.96) !important;
+    box-sizing: border-box !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  html.android-mobile #screen-grid .cats .cat {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 5px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 39px !important;
+    height: auto !important;
+    margin: 0 0 5px !important;
+    padding: 9px 9px !important;
+    border-radius: 8px !important;
+    box-sizing: border-box !important;
+    text-align: left !important;
+    white-space: normal !important;
+    font-size: 11px !important;
+    line-height: 1.2 !important;
+  }
+
+  html.android-mobile #screen-grid .cats .cat.active {
+    color: #fff !important;
+    background: rgba(229,9,20,.20) !important;
+    box-shadow: inset 3px 0 #e50914 !important;
+  }
+
+  html.android-mobile #screen-grid .cats .cat-name {
+    min-width: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    white-space: normal !important;
+  }
+
+  html.android-mobile #screen-grid .cats .cat-count {
+    flex: 0 0 auto !important;
+    font-size: 9px !important;
+    opacity: .65 !important;
+  }
+
+  html.android-mobile #screen-grid .grid-main {
+    position: relative !important;
+    flex: 1 1 0 !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 12px 14px 8px !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+
+  html.android-mobile #screen-grid .grid-title {
+    flex: 0 0 auto !important;
+    margin: 0 0 10px !important;
+    font-size: clamp(16px, 2.1vw, 21px) !important;
+    line-height: 1.2 !important;
+  }
+
+  /* Filmes e séries em uma fileira horizontal: deslize para ver mais. */
+  html.android-mobile #screen-grid #grid-items {
+    position: relative !important;
+    inset: auto !important;
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-flow: row nowrap !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    gap: 11px !important;
+    width: 100% !important;
+    height: auto !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    padding: 4px 2px 14px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+  }
+
+  html.android-mobile #screen-grid #grid-items .card.poster {
+    position: relative !important;
+    flex: 0 0 clamp(88px, 12vw, 122px) !important;
+    width: clamp(88px, 12vw, 122px) !important;
+    max-width: none !important;
+    height: auto !important;
+    aspect-ratio: 2 / 3 !important;
+    margin: 0 !important;
+    scroll-snap-align: start;
+    border-radius: 8px !important;
+  }
+
+  html.android-mobile #screen-grid #grid-items .card.poster > img,
+  html.android-mobile #screen-grid #grid-items .card.poster > .ph {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+  }
+
+  html.android-mobile #screen-grid #grid-items .card.poster > .cap {
+    position: absolute !important;
+    inset: auto 0 0 !important;
+    height: auto !important;
+    max-height: 38px !important;
+    padding: 16px 5px 5px !important;
+    font-size: 9px !important;
+    line-height: 1.15 !important;
+    white-space: normal !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    background: linear-gradient(0deg,rgba(0,0,0,.96),transparent) !important;
+  }
+
+  /* Canais ao vivo usam cards horizontais e continuam no mesmo painel. */
+  html.android-mobile #screen-grid #grid-items .card:not(.poster) {
+    flex: 0 0 clamp(126px, 17vw, 174px) !important;
+    width: clamp(126px, 17vw, 174px) !important;
+    max-width: none !important;
+    height: auto !important;
+    aspect-ratio: 16 / 9 !important;
+    margin: 0 !important;
+  }
+
+  html.android-mobile #screen-grid #grid-items .card:not(.poster) > img,
+  html.android-mobile #screen-grid #grid-items .card:not(.poster) > .ph {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+  }
+
+  /* A busca usa grade compacta, pois precisa comparar vários resultados. */
+  html.android-mobile #screen-search {
+    overflow: hidden !important;
+  }
+
+  html.android-mobile #screen-search .grid {
+    position: absolute !important;
+    inset: 104px 14px 12px !important;
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)) !important;
+    align-content: start !important;
+    gap: 12px !important;
+    padding: 6px 2px 24px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+  }
+
+  html.android-mobile #screen-search .grid .card.poster {
+    width: 100% !important;
+    max-width: none !important;
+    aspect-ratio: 2 / 3 !important;
+    height: auto !important;
+  }
+
+  /* Detalhes com ações acessíveis e conteúdo rolável. */
+  html.android-mobile #screen-detail .detail-body {
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    padding: 13% 22px 24px !important;
+  }
+
+  html.android-mobile #screen-detail .dt-desc {
+    max-width: 78% !important;
+    max-height: 72px !important;
+    overflow-y: auto !important;
+  }
+
+  html.android-mobile #screen-profile,
+  html.android-mobile #screen-lists {
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Evita layout de TV quando a tela é estreita, mesmo em landscape. */
+@media (orientation: landscape) and (max-height: 430px) {
+  html.android-mobile #screen-grid .grid-wrap {
+    inset-top: 48px !important;
+  }
+  html.android-mobile #screen-grid .cats {
+    flex-basis: 124px !important;
+    width: 124px !important;
+    padding-top: 7px !important;
+  }
+  html.android-mobile #screen-grid .cats .cat {
+    min-height: 33px !important;
+    padding: 7px !important;
+  }
+  html.android-mobile #screen-grid .grid-main {
+    padding-top: 8px !important;
+  }
+  html.android-mobile #screen-grid #grid-items .card.poster {
+    flex-basis: clamp(76px, 11vh, 98px) !important;
+    width: clamp(76px, 11vh, 98px) !important;
+  }
+}
