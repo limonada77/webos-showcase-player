@@ -8,7 +8,8 @@ import android.provider.Settings;
 import android.content.SharedPreferences;
 import android.view.KeyEvent;
 import android.view.View;
-import android.view.WindowManager;\nimport androidx.media3.ui.PlayerView;
+import android.view.WindowManager;
+import androidx.media3.ui.PlayerView;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -32,7 +33,9 @@ import java.util.Locale;
  */
 public class MainActivity extends Activity {
 
-    private WebView webView;\n    private PlayerView nativePlayerView;\n    private NativePlayerController nativePlayer;
+    private WebView webView;
+    private PlayerView nativePlayerView;
+    private NativePlayerController nativePlayer;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
