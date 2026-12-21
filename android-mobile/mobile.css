@@ -2299,3 +2299,62 @@ html.android-mobile #screen-search .grid .card:active {
     font-size: 12px !important;
   }
 }
+
+/* =========================================================
+   DARKTV MOBILE NAVIGATION V7
+   Uma única tela visível por vez (SPA screen stack).
+   Evita que a Home permaneça pintada atrás das categorias.
+   ========================================================= */
+html.android-mobile #app {
+  position: relative !important;
+  isolation: isolate !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden !important;
+}
+
+/* Base comum: cada seção ocupa a viewport inteira como uma página. */
+html.android-mobile #app > .screen {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  transform: none;
+}
+
+/* Regra crítica: tela inativa não pode continuar renderizada no fundo. */
+html.android-mobile #app > .screen:not(.active) {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  z-index: -1 !important;
+}
+
+/* Só a tela selecionada pelo show(name) fica acima da aplicação. */
+html.android-mobile #app > .screen.active {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  z-index: 20 !important;
+}
+
+/* A Home continua rolável, mas deixa de participar do layout das outras telas. */
+html.android-mobile #app > #screen-menu {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+
+/* Não permitir que a Home fique acima da tela de catálogo por z-index interno. */
+html.android-mobile #screen-menu.active {
+  z-index: 20 !important;
+}
