@@ -363,7 +363,14 @@ public class MainActivity extends Activity {
     private void sendBackToWebApp() {
         if (webView == null) return;
         webView.post(() -> webView.evaluateJavascript(
-            "document.dispatchEvent(new Event('darktv-native-back'));",
+            "(function(){" +
+            "try{" +
+            "if(typeof window.__darktvAndroidBack==='function'){" +
+            "window.__darktvAndroidBack();return;" +
+            "}" +
+            "}catch(e){}" +
+            "document.dispatchEvent(new Event('darktv-native-back'));" +
+            "})();",
             null
         ));
     }
@@ -390,7 +397,8 @@ public class MainActivity extends Activity {
          */
         if (
             event.getKeyCode() == KeyEvent.KEYCODE_BACK ||
-            event.getKeyCode() == KeyEvent.KEYCODE_ESCAPE
+            event.getKeyCode() == KeyEvent.KEYCODE_ESCAPE ||
+            event.getKeyCode() == KeyEvent.KEYCODE_BUTTON_B
         ) {
             if (event.getAction() == KeyEvent.ACTION_DOWN) {
                 sendBackToWebApp();
