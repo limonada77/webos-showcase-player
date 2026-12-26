@@ -4230,7 +4230,7 @@
     /* Histórico persistente: não limpar ao iniciar. */
 
     video.addEventListener("playing", function () { $("#player-spinner").classList.remove("show"); applyAspect(); sendPlaybackHeartbeat("playing"); });
-    video.addEventListener("pause", function () { if (state.playing) sendPlaybackHeartbeat("paused"); });
+    video.addEventListener("pause", function () { if (state.playing && !state._changingMedia) sendPlaybackHeartbeat("paused"); });
     video.addEventListener("waiting", function () { if (state.playing) sendPlaybackHeartbeat("buffering"); });
     video.addEventListener("error", function () { if (state.playing) sendPlaybackHeartbeat("error"); });
     setInterval(function () { if (state.playing) sendPlaybackHeartbeat(); }, 30000);
