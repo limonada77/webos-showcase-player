@@ -1491,6 +1491,8 @@
     remoteEntryFetchedAt: 0,
     pixStatusFetchedAt: 0,
     pixStatusPromise: null,
+    remoteSettings: null,
+    _playbackStartedAt: null,
     pixQueueSent: false,
     pixCheckoutLoading: false,
     playerProfile: "default",
