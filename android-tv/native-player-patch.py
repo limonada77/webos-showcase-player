@@ -253,8 +253,14 @@ once(
     }, true);
 
     window.__darktvAndroidBack = function () {
-      if (state.screen === "player") exitPlayer();
-      else goBack();
+      var before = String(state.screen);
+      try {
+        if (state.screen === "player") exitPlayer();
+        else goBack();
+        return "OK; screen_before=" + before + "; screen_after=" + String(state.screen);
+      } catch (e) {
+        return "ERROR; screen=" + before + "; " + String(e && e.stack || e);
+      }
     };
 ''',
 "direct native back callback"
