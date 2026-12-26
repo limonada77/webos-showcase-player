@@ -224,6 +224,22 @@ once(
 "exit native position"
 )
 
+# 9) BACK do Android chama exitPlayer diretamente, sem tecla sintética.
+once(
+'''    document.addEventListener("keydown", onKey, true);
+    document.addEventListener("keyup", onKeyUp, true);
+''',
+'''    document.addEventListener("keydown", onKey, true);
+    /* BACK nativo Android: chamada direta no escopo do app. */
+    document.addEventListener("darktv-native-back", function () {
+      if (state.screen === "player") exitPlayer();
+      else goBack();
+    }, true);
+    document.addEventListener("keyup", onKeyUp, true);
+''',
+"native back event"
+)
+
 p.write_text(s, encoding="utf-8")
 
 print("OK: Media3 Android TV patch aplicado")
