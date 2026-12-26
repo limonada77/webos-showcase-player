@@ -16,6 +16,7 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Spinner;
+import android.widget.Switch;
 import android.widget.TextView;
 
 import org.json.JSONObject;
@@ -332,6 +333,170 @@ public class MainActivity extends Activity {
         });
         root.addView(save);
 
+
+        TextView remoteTitle = text("Controle remoto do DarkTV", 20, true);
+        remoteTitle.setPadding(0, dp(24), 0, dp(8));
+        root.addView(remoteTitle);
+
+        TextView remoteHelp = text(
+            "Essas configurações são salvas no Supabase e aplicadas pelo aplicativo sem precisar gerar outro APK.",
+            13, false
+        );
+        remoteHelp.setTextColor(Color.GRAY);
+        remoteHelp.setPadding(0, 0, 0, dp(12));
+        root.addView(remoteHelp);
+
+        Switch maintenanceSwitch = new Switch(this);
+        maintenanceSwitch.setText("Modo de manutenção (aviso na TV)");
+        maintenanceSwitch.setTextColor(Color.WHITE);
+        root.addView(maintenanceSwitch);
+
+        EditText maintenanceMessage = field("Mensagem exibida durante manutenção");
+        maintenanceMessage.setSingleLine(false);
+        maintenanceMessage.setMinLines(2);
+        root.addView(maintenanceMessage);
+
+        Switch moviesSwitch = new Switch(this);
+        moviesSwitch.setText("Mostrar filmes");
+        moviesSwitch.setTextColor(Color.WHITE);
+        root.addView(moviesSwitch);
+
+        Switch seriesSwitch = new Switch(this);
+        seriesSwitch.setText("Mostrar séries");
+        seriesSwitch.setTextColor(Color.WHITE);
+        root.addView(seriesSwitch);
+
+        Switch liveSwitch = new Switch(this);
+        liveSwitch.setText("Mostrar canais ao vivo");
+        liveSwitch.setTextColor(Color.WHITE);
+        root.addView(liveSwitch);
+
+        Button loadRemote = button("CARREGAR CONFIGURAÇÕES");
+        root.addView(loadRemote);
+
+        Button saveRemote = button("SALVAR CONFIGURAÇÕES REMOTAS");
+        root.addView(saveRemote);
+
+        TextView monitorTitle = text("Monitor de reprodução", 20, true);
+        monitorTitle.setPadding(0, dp(26), 0, dp(8));
+        root.addView(monitorTitle);
+
+        TextView monitorHelp = text(
+            "Mostra aparelhos que enviaram sinal nos últimos 2 minutos. O DarkTV atualiza esses dados durante a reprodução.",
+            13, false
+        );
+        monitorHelp.setTextColor(Color.GRAY);
+        root.addView(monitorHelp);
+
+        TextView monitorView = text("Toque em ATUALIZAR MONITOR para consultar.", 13, false);
+        monitorView.setPadding(0, dp(10), 0, dp(10));
+        root.addView(monitorView);
+
+        Button refreshMonitor = button("ATUALIZAR MONITOR");
+        root.addView(refreshMonitor);
+
+        Runnable loadSettings = () -> {
+            status.setText("Carregando configurações remotas...");
+            new Thread(() -> {
+                try {
+                    JSONObject response = adminControlRequest(
+                        adminKeyInput.getText().toString().trim(),
+                        new JSONObject().put("action", "get_settings")
+                    );
+                    JSONObject settings = response.optJSONObject("settings");
+                    if (settings == null) settings = new JSONObject();
+                    final JSONObject values = settings;
+                    runOnUiThread(() -> {
+                        maintenanceSwitch.setChecked(values.optBoolean("maintenance_mode", false));
+                        maintenanceMessage.setText(values.optString("maintenance_message", ""));
+                        moviesSwitch.setChecked(values.optBoolean("show_movies", true));
+                        seriesSwitch.setChecked(values.optBoolean("show_series", true));
+                        liveSwitch.setChecked(values.optBoolean("show_live", true));
+                        status.setText("Configurações carregadas do Supabase.");
+                        status.setTextColor(Color.rgb(134, 239, 172));
+                    });
+                } catch (Exception e) {
+                    runOnUiThread(() -> fail("Erro ao carregar configurações: " + e.getMessage()));
+                }
+            }).start();
+        };
+
+        loadRemote.setOnClickListener(v -> loadSettings.run());
+
+        saveRemote.setOnClickListener(v -> {
+            if (adminKeyInput.getText().toString().trim().isEmpty()) {
+                fail("Salve primeiro a Chave Admin.");
+                return;
+            }
+            status.setText("Salvando configurações remotas...");
+            JSONObject settings = new JSONObject();
+            try {
+                settings.put("maintenance_mode", maintenanceSwitch.isChecked());
+                settings.put("maintenance_message", maintenanceMessage.getText().toString().trim());
+                settings.put("show_movies", moviesSwitch.isChecked());
+                settings.put("show_series", seriesSwitch.isChecked());
+                settings.put("show_live", liveSwitch.isChecked());
+            } catch (Exception ignored) {}
+            final JSONObject payload = new JSONObject();
+            try {
+                payload.put("action", "set_settings");
+                payload.put("settings", settings);
+            } catch (Exception ignored) {}
+            new Thread(() -> {
+                try {
+                    adminControlRequest(adminKeyInput.getText().toString().trim(), payload);
+                    runOnUiThread(() -> {
+                        status.setText("Configurações publicadas! O DarkTV vai buscá-las automaticamente.");
+                        status.setTextColor(Color.rgb(134, 239, 172));
+                    });
+                } catch (Exception e) {
+                    runOnUiThread(() -> fail("Erro ao salvar configurações: " + e.getMessage()));
+                }
+            }).start();
+        });
+
+        refreshMonitor.setOnClickListener(v -> {
+            if (adminKeyInput.getText().toString().trim().isEmpty()) {
+                fail("Salve primeiro a Chave Admin.");
+                return;
+            }
+            monitorView.setText("Consultando aparelhos...");
+            new Thread(() -> {
+                try {
+                    JSONObject response = adminControlRequest(
+                        adminKeyInput.getText().toString().trim(),
+                        new JSONObject().put("action", "get_sessions")
+                    );
+                    org.json.JSONArray sessions = response.optJSONArray("sessions");
+                    StringBuilder report = new StringBuilder();
+                    int count = sessions == null ? 0 : sessions.length();
+                    report.append("Aparelhos ativos recentemente: ").append(count).append("\n\n");
+                    for (int i = 0; i < count; i++) {
+                        JSONObject row = sessions.optJSONObject(i);
+                        if (row == null) continue;
+                        String hash = row.optString("device_hash", "");
+                        String shortId = hash.length() > 12 ? hash.substring(0, 12) : hash;
+                        report.append("MAC hash: ").append(shortId).append("…\n");
+                        report.append("Status: ").append(row.optString("playback_status", "—")).append("\n");
+                        report.append("Conteúdo: ").append(row.optString("content_title", "—")).append("\n");
+                        report.append("Tipo: ").append(row.optString("content_kind", "—"));
+                        report.append(" · Posição: ").append((int) row.optDouble("position_seconds", 0)).append("s");
+                        double duration = row.optDouble("duration_seconds", -1);
+                        if (duration >= 0) report.append(" / ").append((int) duration).append("s");
+                        report.append("\nPlataforma: ").append(row.optString("platform", "—")).append("\n\n");
+                    }
+                    final String result = report.toString();
+                    runOnUiThread(() -> {
+                        monitorView.setText(result);
+                        status.setText("Monitor atualizado.");
+                        status.setTextColor(Color.rgb(134, 239, 172));
+                    });
+                } catch (Exception e) {
+                    runOnUiThread(() -> monitorView.setText("Erro no monitor: " + e.getMessage()));
+                }
+            }).start();
+        });
+
         setContentView(scroll);
     }
 
@@ -628,6 +793,33 @@ public class MainActivity extends Activity {
                     "Backend HTTP " + code + ": " + body
                 );
             }
+        } finally {
+            c.disconnect();
+        }
+    }
+
+
+    private JSONObject adminControlRequest(String adminKey, JSONObject payload) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(
+            "https://mabdjbzjgsjxbdhrkvmb.supabase.co/functions/v1/darktv-control"
+        ).openConnection();
+        try {
+            c.setRequestMethod("POST");
+            c.setConnectTimeout(15000);
+            c.setReadTimeout(20000);
+            c.setDoOutput(true);
+            c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+            c.setRequestProperty("x-admin-key", adminKey);
+            try (OutputStream out = c.getOutputStream()) {
+                out.write(payload.toString().getBytes(StandardCharsets.UTF_8));
+            }
+            int code = c.getResponseCode();
+            String body = readBody(c);
+            if (code != 200) {
+                if (code == 401) throw new Exception("Chave Admin inválida.");
+                throw new Exception("Backend HTTP " + code + ": " + body);
+            }
+            return new JSONObject(body);
         } finally {
             c.disconnect();
         }
