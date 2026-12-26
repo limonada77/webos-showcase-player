@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.provider.Settings;
 import android.content.SharedPreferences;
 import android.view.KeyEvent;
+import android.util.Log;
 import android.view.View;
 import android.view.WindowManager;
 import androidx.media3.ui.PlayerView;
@@ -361,17 +362,19 @@ public class MainActivity extends Activity {
     }
 
     private void sendBackToWebApp() {
+        Log.d("DarkTVBack", "SEND_BACK chamado; webView=" + (webView != null));
         if (webView == null) return;
         webView.post(() -> webView.evaluateJavascript(
             "(function(){" +
             "try{" +
             "if(typeof window.__darktvAndroidBack==='function'){" +
-            "window.__darktvAndroidBack();return;" +
+            "return 'CALLBACK_RESULT:' + window.__darktvAndroidBack();" +
             "}" +
-            "}catch(e){}" +
             "document.dispatchEvent(new Event('darktv-native-back'));" +
+            "return 'EVENT_DISPATCHED; callback_missing';" +
+            "}catch(e){return 'JS_EXCEPTION:' + String(e && e.stack || e);}" +
             "})();",
-            null
+            value -> Log.d("DarkTVBack", "JS_RESULT=" + value)
         ));
     }
     /*
@@ -395,6 +398,9 @@ public class MainActivity extends Activity {
          * ExoPlayer pode receber foco enquanto o vídeo está aberto;
          * por isso não dependemos de onBackPressed() nem do foco da WebView.
          */
+        Log.d("DarkTVBack", "KEY action=" + event.getAction()
+            + " code=" + event.getKeyCode()
+            + " name=" + KeyEvent.keyCodeToString(event.getKeyCode()));
         if (
             event.getKeyCode() == KeyEvent.KEYCODE_BACK ||
             event.getKeyCode() == KeyEvent.KEYCODE_ESCAPE ||
