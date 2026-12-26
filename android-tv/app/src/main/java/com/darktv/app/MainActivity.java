@@ -349,16 +349,9 @@ public class MainActivity extends Activity {
 
     private void sendKey(int keyCode) {
         if (webView == null) return;
-
-        /*
-         * Chromium pode ignorar keyCode/which no construtor
-         * KeyboardEvent. Define os valores explicitamente para
-         * o handler do app reconhecer BACK (461) sem depender
-         * do foco do PlayerView nativo.
-         */
         webView.evaluateJavascript(
             "(function(){" +
-            "var e=new KeyboardEvent('keydown',{key:'GoBack',code:'BrowserBack',bubbles:true,cancelable:true});" +
+            "var e=new KeyboardEvent('keydown',{bubbles:true,cancelable:true});" +
             "try{Object.defineProperty(e,'keyCode',{get:function(){return " + keyCode + ";}});" +
             "Object.defineProperty(e,'which',{get:function(){return " + keyCode + ";}});}catch(x){}" +
             "document.dispatchEvent(e);" +
@@ -367,6 +360,13 @@ public class MainActivity extends Activity {
         );
     }
 
+    private void sendBackToWebApp() {
+        if (webView == null) return;
+        webView.post(() -> webView.evaluateJavascript(
+            "document.dispatchEvent(new Event('darktv-native-back'));",
+            null
+        ));
+    }
     /*
      * BACK do controle vira o keyCode 461 (BACK do webOS) dentro do app web.
      * Assim o mesmo goBack() do .ipk funciona no Android TV.
@@ -378,7 +378,7 @@ public class MainActivity extends Activity {
          * exatamente a categoria/card de origem.
          * destroyPlayer() chama nativeStop().
          */
-        sendKey(461);
+        sendBackToWebApp();
     }
 
     @Override
@@ -393,7 +393,7 @@ public class MainActivity extends Activity {
             event.getKeyCode() == KeyEvent.KEYCODE_ESCAPE
         ) {
             if (event.getAction() == KeyEvent.ACTION_DOWN) {
-                sendKey(461);
+                sendBackToWebApp();
             }
             return true;
         }
