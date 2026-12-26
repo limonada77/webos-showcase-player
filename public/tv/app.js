@@ -29,6 +29,8 @@
   function esc(str) { return String(str == null ? "" : str); }
 
   /* ERICKTV_ACCESS_GATE_V1 */
+  var DARKTV_CONTROL_URL = "https://mabdjbzjgsjxbdhrkvmb.supabase.co/functions/v1/darktv-control";
+
   var ACCESS_URL =
     "https://mabdjbzjgsjxbdhrkvmb.supabase.co/rest/v1/rpc/check_device_access";
 
@@ -1320,6 +1322,82 @@
 
         return state.playerProfile;
       });
+  }
+
+
+  function darktvControlRequest(payload) {
+    return fetch(DARKTV_CONTROL_URL, {
+      method: "POST",
+      cache: "no-store",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    });
+  }
+
+  function applyRemoteSettings(settings) {
+    settings = settings || {};
+    state.remoteSettings = settings;
+
+    var message = String(settings.maintenance_message || "").trim();
+    var notice = document.getElementById("darktv-remote-notice");
+    if (settings.maintenance_mode || message) {
+      if (!notice) {
+        notice = document.createElement("div");
+        notice.id = "darktv-remote-notice";
+        notice.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:99999;padding:10px 18px;background:#b45309;color:#fff;text-align:center;font:600 14px Arial,sans-serif;box-shadow:0 2px 12px #0008";
+        document.body.appendChild(notice);
+      }
+      notice.textContent = message || "DarkTV: manutenção programada.";
+      notice.style.display = "block";
+    } else if (notice) {
+      notice.style.display = "none";
+    }
+
+    var flags = [
+      { keys: ["movie", "movies"], enabled: settings.show_movies !== false },
+      { keys: ["series"], enabled: settings.show_series !== false },
+      { keys: ["live"], enabled: settings.show_live !== false }
+    ];
+    flags.forEach(function (flag) {
+      flag.keys.forEach(function (key) {
+        $('[data-go="' + key + '"], [data-tab="' + key + '"]').forEach(function (el) {
+          el.style.display = flag.enabled ? "" : "none";
+        });
+      });
+    });
+  }
+
+  function loadRemoteSettings() {
+    if (!state.accessHash) return;
+    darktvControlRequest({
+      action: "client_config",
+      device_hash: state.accessHash
+    }).then(function (result) {
+      if (result && result.ok) applyRemoteSettings(result.settings || {});
+    }).catch(function () {});
+  }
+
+  function sendPlaybackHeartbeat(statusOverride) {
+    if (!state.accessHash) return;
+    var current = state.playing;
+    var status = statusOverride || (current && video && !video.paused ? "playing" : current ? "paused" : "idle");
+    var item = current && current.item ? current.item : {};
+    var position = video && isFinite(video.currentTime) ? video.currentTime : 0;
+    var duration = video && isFinite(video.duration) && video.duration > 0 ? video.duration : null;
+    darktvControlRequest({
+      action: "heartbeat",
+      device_hash: state.accessHash,
+      playback_status: status,
+      content_title: current ? (item.name || item.title || "Reproduzindo") : "",
+      content_kind: current ? current.kind : "",
+      position_seconds: position,
+      duration_seconds: duration,
+      platform: window.AndroidTV ? "android-tv" : (window.webOS ? "webos" : "webview"),
+      started_at: state._playbackStartedAt || new Date().toISOString()
+    }).catch(function () {});
   }
 
   function initAccessGate() {
@@ -3654,6 +3732,8 @@
     state._changingMedia = false;
 
     state.playing = { item: item, kind: kind, url: url };
+    state._playbackStartedAt = new Date().toISOString();
+    sendPlaybackHeartbeat("playing");
     state._continueSavedAt = 0;
     state.resumeAt = kind === "live" ? 0 : getProgress(item, kind);
     show("player");
@@ -3827,6 +3907,7 @@
 
   function exitPlayer() {
     persistPosition();
+    sendPlaybackHeartbeat("idle");
 
     var wasKind = state.playing ? state.playing.kind : null;
     var pos = video ? video.currentTime : 0;
@@ -4141,10 +4222,16 @@
   /* ---------------- Bind ---------------- */
   function init() {
     initAccessGate();
+    loadRemoteSettings();
+    setInterval(loadRemoteSettings, 60000);
     video = $("#video");
     /* Histórico persistente: não limpar ao iniciar. */
 
-    video.addEventListener("playing", function () { $("#player-spinner").classList.remove("show"); applyAspect(); });
+    video.addEventListener("playing", function () { $("#player-spinner").classList.remove("show"); applyAspect(); sendPlaybackHeartbeat("playing"); });
+    video.addEventListener("pause", function () { if (state.playing) sendPlaybackHeartbeat("paused"); });
+    video.addEventListener("waiting", function () { if (state.playing) sendPlaybackHeartbeat("buffering"); });
+    video.addEventListener("error", function () { if (state.playing) sendPlaybackHeartbeat("error"); });
+    setInterval(function () { if (state.playing) sendPlaybackHeartbeat(); }, 30000);
     video.addEventListener("loadedmetadata", applyAspect);
     video.addEventListener("waiting", function () { $("#player-spinner").classList.add("show"); });
     video.addEventListener("error", function () { playError("Erro ao carregar o stream."); });
