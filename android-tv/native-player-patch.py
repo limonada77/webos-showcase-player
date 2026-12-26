@@ -240,6 +240,26 @@ once(
 "native back event"
 )
 
+# 10) Expõe uma chamada direta para o Android, sem depender de evento DOM.
+once(
+'''    document.addEventListener("darktv-native-back", function () {
+      if (state.screen === "player") exitPlayer();
+      else goBack();
+    }, true);
+''',
+'''    document.addEventListener("darktv-native-back", function () {
+      if (state.screen === "player") exitPlayer();
+      else goBack();
+    }, true);
+
+    window.__darktvAndroidBack = function () {
+      if (state.screen === "player") exitPlayer();
+      else goBack();
+    };
+''',
+"direct native back callback"
+)
+
 p.write_text(s, encoding="utf-8")
 
 print("OK: Media3 Android TV patch aplicado")
