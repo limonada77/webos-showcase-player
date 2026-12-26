@@ -5,6 +5,12 @@ permissions:
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "android-admin/**"
+      - ".github/workflows/android-admin.yml"
 
 jobs:
   apk:
