@@ -348,9 +348,21 @@ public class MainActivity extends Activity {
     }
 
     private void sendKey(int keyCode) {
+        if (webView == null) return;
+
+        /*
+         * Chromium pode ignorar keyCode/which no construtor
+         * KeyboardEvent. Define os valores explicitamente para
+         * o handler do app reconhecer BACK (461) sem depender
+         * do foco do PlayerView nativo.
+         */
         webView.evaluateJavascript(
-            "document.dispatchEvent(new KeyboardEvent('keydown',{keyCode:" + keyCode +
-            ",which:" + keyCode + ",bubbles:true}))",
+            "(function(){" +
+            "var e=new KeyboardEvent('keydown',{key:'GoBack',code:'BrowserBack',bubbles:true,cancelable:true});" +
+            "try{Object.defineProperty(e,'keyCode',{get:function(){return " + keyCode + ";}});" +
+            "Object.defineProperty(e,'which',{get:function(){return " + keyCode + ";}});}catch(x){}" +
+            "document.dispatchEvent(e);" +
+            "})();",
             null
         );
     }
@@ -371,6 +383,21 @@ public class MainActivity extends Activity {
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        /*
+         * Captura BACK diretamente no nível da Activity. O PlayerView/
+         * ExoPlayer pode receber foco enquanto o vídeo está aberto;
+         * por isso não dependemos de onBackPressed() nem do foco da WebView.
+         */
+        if (
+            event.getKeyCode() == KeyEvent.KEYCODE_BACK ||
+            event.getKeyCode() == KeyEvent.KEYCODE_ESCAPE
+        ) {
+            if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                sendKey(461);
+            }
+            return true;
+        }
+
         if (event.getAction() == KeyEvent.ACTION_DOWN) {
             switch (event.getKeyCode()) {
                 case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
