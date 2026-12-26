@@ -477,7 +477,7 @@ public class MainActivity extends Activity {
                         String hash = row.optString("device_hash", "");
                         String deviceId = row.optString("device_id", "");
                         String shortId = deviceId.isEmpty() ? (hash.length() > 12 ? hash.substring(0, 12) : hash) : deviceId;
-                        report.append("MAC hash: ").append(shortId).append("…\n");
+                        report.append("MAC / ID: ").append(shortId).append(deviceId.isEmpty() ? "…" : "").append("\n");
                         report.append("Status: ").append(row.optString("playback_status", "—")).append("\n");
                         report.append("Conteúdo: ").append(row.optString("content_title", "—")).append("\n");
                         report.append("Tipo: ").append(row.optString("content_kind", "—"));
