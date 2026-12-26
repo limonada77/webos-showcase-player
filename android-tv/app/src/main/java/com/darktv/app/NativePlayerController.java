@@ -44,6 +44,15 @@ public final class NativePlayerController {
     private boolean active = false;
     private String kind = "";
 
+    /*
+     * A ponte JavascriptInterface executa chamadas em uma thread
+     * diferente da thread principal do ExoPlayer. Por isso, o JS
+     * nunca deve consultar o player diretamente: estes valores são
+     * atualizados pelo progressUpdater na thread principal.
+     */
+    private volatile double cachedPositionSeconds = 0.0;
+    private volatile double cachedDurationSeconds = 0.0;
+
     private final Runnable progressUpdater =
         new Runnable() {
             @Override
@@ -247,6 +256,9 @@ public final class NativePlayerController {
                 )
             );
 
+        cachedPositionSeconds = startMs / 1000.0;
+        cachedDurationSeconds = 0.0;
+
         player.stop();
         player.clearMediaItems();
         player.setMediaItem(
@@ -370,34 +382,17 @@ public final class NativePlayerController {
         player.seekTo(target);
     }
 
+    /*
+     * Estes getters são chamados pela ponte JavascriptInterface,
+     * cuja thread não é a thread de aplicação do ExoPlayer.
+     * Retornam apenas o último valor em cache, sem tocar no player.
+     */
     public double getPositionSeconds() {
-        if (
-            !active ||
-            player == null
-        ) {
-            return 0.0;
-        }
-
-        return (
-            player.getCurrentPosition() /
-            1000.0
-        );
+        return cachedPositionSeconds;
     }
 
     public double getDurationSeconds() {
-        if (
-            !active ||
-            player == null
-        ) {
-            return 0.0;
-        }
-
-        long duration =
-            player.getDuration();
-
-        return duration > 0
-            ? duration / 1000.0
-            : 0.0;
+        return cachedDurationSeconds;
     }
 
     public boolean isActive() {
@@ -478,6 +473,9 @@ public final class NativePlayerController {
             durationMs > 0
                 ? durationMs / 1000.0
                 : 0.0;
+
+        cachedPositionSeconds = pos;
+        cachedDurationSeconds = dur;
 
         final double pct =
             dur > 0.0
